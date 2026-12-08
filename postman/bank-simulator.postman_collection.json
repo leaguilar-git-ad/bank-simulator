@@ -1,0 +1,93 @@
+{
+  "info": {
+    "name": "Bank Simulator",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "reference",
+      "value": "PAY-000001"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Crear",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/bank/transactions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reference\": \"{{reference}}\",\n  \"amount\": 2275.02,\n  \"currency\": \"VES\"\n}"
+        }
+      }
+    },
+    {
+      "name": "02 Configurar HTTP 500 después de débito",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/bank/transactions/{{reference}}/simulation",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"scenario\": \"ERROR_AFTER_DEBIT\",\n  \"delayMs\": 0\n}"
+        }
+      }
+    },
+    {
+      "name": "03 Ejecutar débito",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/bank/transactions/{{reference}}/debit"
+      }
+    },
+    {
+      "name": "04 Consultar resultado",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/bank/transactions/{{reference}}"
+      }
+    },
+    {
+      "name": "05 Inspeccionar débito",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/bank/transactions/{{reference}}/inspection"
+      }
+    },
+    {
+      "name": "06 Resolver pendiente (solo PENDING)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/bank/transactions/{{reference}}/resolve",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"APPROVED\"\n}"
+        }
+      }
+    }
+  ]
+}
