@@ -43,5 +43,15 @@ class BankControllerTest {
         given().post(url+"/debit").then().statusCode(200).body("error",is(true));
         given().get(url).then().body("statusCode",is("C"));
     }
+    @Test void debitAcceptsEmptyPostWithFormContentType() {
+        String url=create("APPROVED");
+        given().contentType("application/x-www-form-urlencoded")
+            .post(url+"/debit").then().statusCode(200).body("statusCode",is("A"));
+        given().get(url+"/inspection").then().statusCode(200).body("debitCount",is(1));
+    }
+    @Test void createRejectsUnsupportedContentType() {
+        given().contentType("text/plain").body("not json")
+            .post(BASE).then().statusCode(415);
+    }
     @Test void missing() { given().get(BASE+"/missing").then().statusCode(404); }
 }
